@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import FeatureBlocks from "@/components/FeatureBlocks";
 import BrandList from "@/components/BrandList";
@@ -5,12 +7,13 @@ import PaymentCalculator from "@/components/PaymentCalculator";
 import SearchPanel from "@/components/SearchPanel";
 import SidebarLinkList from "@/components/SidebarLinkList";
 import VehicleCard from "@/components/VehicleCard";
-import { vehicles } from "@/data/vehicles";
+import { useVehicles } from "@/context/vehicles";
 
 export default function Home() {
+  const { vehicles } = useVehicles();
   const featured = vehicles.filter((v) => v.featured).slice(0, 6);
 
-  const years = Array.from(new Set(vehicles.map((v) => v.year))).sort((a, b) => b - a);
+  const years = Array.from(new Set(vehicles.map((v: { year: number }) => v.year))).sort((a: number, b: number) => b - a);
   const yearItems = years.map((year) => ({
     label: `${year}`,
     href: `/catalogue?year=${year}`,

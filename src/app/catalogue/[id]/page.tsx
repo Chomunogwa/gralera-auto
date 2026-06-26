@@ -1,35 +1,27 @@
+"use client";
+
+import { use } from "react";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
-import { vehicles } from "@/data/vehicles";
+import { useVehicles } from "@/context/vehicles";
 import HpBreakdown from "@/components/HpBreakdown";
+import VehicleGallery from "@/components/VehicleGallery";
 
-export function generateStaticParams() {
-  return vehicles.map((v) => ({ id: v.id }));
-}
-
-export async function generateMetadata({
+export default function VehicleDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const { id } = use(params);
+  const { vehicles } = useVehicles();
   const vehicle = vehicles.find((v) => v.id === id);
-  return {
-    title: vehicle
-      ? `${vehicle.make} ${vehicle.model} | Gralera Auto`
-      : "Vehicle | Gralera Auto",
-  };
-}
 
-export default async function VehicleDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const vehicle = vehicles.find((v) => v.id === id);
-  if (!vehicle) notFound();
+  if (!vehicle) return notFound();
+
+  const gallery =
+    vehicle.gallery && vehicle.gallery.length > 0
+      ? vehicle.gallery
+      : [{ url: vehicle.image, label: "Exterior" }];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -44,19 +36,15 @@ export default async function VehicleDetailPage({
       </nav>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        {/* Left: image + specs */}
+        {/* Left: gallery + specs */}
         <div>
-          <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-slate-100 sm:h-96">
-            <Image
-              src={vehicle.image}
+          <div className="relative">
+            <VehicleGallery
+              images={gallery}
               alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              priority
             />
             {vehicle.featured && (
-              <span className="absolute left-4 top-4 rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow">
+              <span className="absolute left-4 top-4 z-10 rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow">
                 Featured
               </span>
             )}
@@ -73,10 +61,7 @@ export default async function VehicleDetailPage({
             <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-4">
               <Spec label="Body type" value={vehicle.bodyType} />
               <Spec label="Fuel type" value={vehicle.fuelType} />
-              <Spec
-                label="Mileage"
-                value={`${vehicle.mileage.toLocaleString()} mi`}
-              />
+              <Spec label="Mileage" value={`${vehicle.mileage.toLocaleString()} mi`} />
               <Spec label="Year" value={`${vehicle.year}`} />
             </div>
 
@@ -84,8 +69,8 @@ export default async function VehicleDetailPage({
               This {vehicle.year} {vehicle.make} {vehicle.model} is available
               now through Gralera Auto on flexible hire purchase terms. Use
               the breakdown to tailor your deposit and repayment period, then
-              enquire to speak with one of our advisers — no obligation and no
-              payment is taken online.
+              enquire to speak with one of our advisers — no obligation and
+              no payment is taken online.
             </p>
           </div>
         </div>

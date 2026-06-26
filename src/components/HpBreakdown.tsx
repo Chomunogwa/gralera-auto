@@ -5,7 +5,10 @@ import Link from "next/link";
 import { DEFAULT_HP_TERMS, Vehicle } from "@/data/vehicles";
 import { calcIFSFees, formatCurrency, isWithinHPLimit, monthlyPayment, totalRepayable } from "@/lib/finance";
 
+type Mode = "hp" | "outright";
+
 export default function HpBreakdown({ vehicle }: { vehicle: Vehicle }) {
+  const [mode, setMode] = useState<Mode>("hp");
   const minDeposit = Math.round(vehicle.price * DEFAULT_HP_TERMS.depositRate);
   const [deposit, setDeposit] = useState(minDeposit);
   const [term, setTerm] = useState(DEFAULT_HP_TERMS.termMonths);
@@ -20,115 +23,183 @@ export default function HpBreakdown({ vehicle }: { vehicle: Vehicle }) {
   const fees = useMemo(() => calcIFSFees(vehicle.price, deposit), [vehicle.price, deposit]);
   const withinLimit = isWithinHPLimit(vehicle.price, deposit);
 
+  const waUrl = `https://wa.me/263712345678?text=${encodeURIComponent(
+    `Hi Gralera Auto! I'm interested in the ${vehicle.year} ${vehicle.make} ${vehicle.model} listed at ${formatCurrency(vehicle.price)}. Could you share ${mode === "outright" ? "outright purchase" : "hire purchase"} options? Thank you.`
+  )}`;
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="text-lg font-semibold text-slate-900">Hire purchase breakdown</h3>
-          <p className="mt-1 text-sm text-slate-500">Powered by Invarium Financial Services (IFS)</p>
-        </div>
-        {!withinLimit && (
-          <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
-            Above IFS limit
-          </span>
-        )}
+
+      {/* Mode toggle */}
+      <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <button
+          onClick={() => setMode("hp")}
+          className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${
+            mode === "hp" ? "bg-brand text-white shadow-sm" : "text-slate-600 hover:text-brand"
+          }`}
+        >
+          Hire Purchase
+        </button>
+        <button
+          onClick={() => setMode("outright")}
+          className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition ${
+            mode === "outright" ? "bg-brand text-white shadow-sm" : "text-slate-600 hover:text-brand"
+          }`}
+        >
+          Buy Outright
+        </button>
       </div>
 
-      {/* Sliders */}
-      <div className="mt-6 space-y-5">
-        <SliderField
-          label={`Deposit (min. ${DEFAULT_HP_TERMS.depositRate * 100}%)`}
-          value={deposit}
-          min={minDeposit}
-          max={Math.round(vehicle.price * 0.9)}
-          step={250}
-          format={formatCurrency}
-          onChange={setDeposit}
-        />
-        <SliderField
-          label="Repayment period"
-          value={term}
-          min={12}
-          max={DEFAULT_HP_TERMS.termMonths}
-          step={6}
-          format={(v) => `${v} months`}
-          onChange={setTerm}
-        />
-      </div>
+      {/* ── OUTRIGHT MODE ── */}
+      {mode === "outright" && (
+        <div className="mt-6">
+          <div className="rounded-xl bg-brand/5 p-5 text-center">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Full cash price</p>
+            <p className="mt-1 text-4xl font-extrabold text-brand-dark">{formatCurrency(vehicle.price)}</p>
+            <p className="mt-1 text-sm text-slate-500">One payment — no interest, no fees, no waiting.</p>
+          </div>
 
-      {/* IFS limit warning */}
-      {!withinLimit && (
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
-          The financed amount ({formatCurrency(financed)}) exceeds the IFS maximum of {formatCurrency(DEFAULT_HP_TERMS.maxHpAmount)}.
-          Increase your deposit or choose a lower-priced vehicle to qualify.
+          <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm">
+            <Item label="Vehicle" value={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} />
+            <Item label="Body type" value={vehicle.bodyType} />
+            <Item label="Fuel type" value={vehicle.fuelType} />
+            <Item label="Mileage" value={`${vehicle.mileage.toLocaleString()} mi`} />
+          </dl>
+
+          <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-600 space-y-1.5">
+            <p className="font-semibold text-slate-800">What&apos;s included with outright purchase:</p>
+            <p className="flex items-start gap-2"><Tick />No interest charges — pay the cash price only</p>
+            <p className="flex items-start gap-2"><Tick />Immediate transfer of ownership on payment</p>
+            <p className="flex items-start gap-2"><Tick />No credit check or finance assessment required</p>
+            <p className="flex items-start gap-2"><Tick />Standard vehicle handover and documentation</p>
+            <p className="mt-2 text-xs text-slate-400">
+              Note: Change of ownership, ZINARA, ZBC, insurance and other transfer costs are for the buyer&apos;s account.
+            </p>
+          </div>
+
+          <Link
+            href={`/enquire?vehicle=${vehicle.id}&type=outright`}
+            className="mt-5 block w-full rounded-full bg-brand py-3 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"
+          >
+            Enquire about outright purchase
+          </Link>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#25D366] py-3 text-sm font-semibold text-[#25D366] transition hover:bg-[#25D366] hover:text-white"
+          >
+            <WhatsAppIcon />
+            Chat on WhatsApp
+          </a>
+          <p className="mt-3 text-center text-xs text-slate-400">
+            No payment is taken on this site. An adviser will contact you to finalise the sale.
+          </p>
         </div>
       )}
 
-      {/* Monthly payment highlight */}
-      <div className="mt-6 rounded-xl bg-brand/5 p-5 text-center">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Estimated monthly payment</p>
-        <p className="mt-1 text-4xl font-extrabold text-brand-dark">
-          {formatCurrency(monthly)}<span className="text-base font-medium text-slate-500">/mo</span>
-        </p>
-        <p className="mt-1 text-xs text-slate-400">Finance charge: 45% pa (3.75% pm)</p>
-      </div>
+      {/* ── HIRE PURCHASE MODE ── */}
+      {mode === "hp" && (
+        <div className="mt-6">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm text-slate-500">Powered by Invarium Financial Services (IFS)</p>
+            {!withinLimit && (
+              <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
+                Above IFS limit
+              </span>
+            )}
+          </div>
 
-      {/* HP breakdown table */}
-      <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
-        <Item label="Cash price" value={formatCurrency(vehicle.price)} />
-        <Item label="Deposit (30%)" value={formatCurrency(deposit)} />
-        <Item label="Amount financed" value={formatCurrency(financed)} />
-        <Item label="Finance charge (45% pa)" value="3.75% / month" />
-        <Item label="Number of instalments" value={`${term}`} />
-        <Item label="Total finance charges" value={formatCurrency(totalFinanceCharge)} />
-        <Item label="Total repayable" value={formatCurrency(total)} />
-      </dl>
+          {/* Sliders */}
+          <div className="mt-4 space-y-5">
+            <SliderField
+              label={`Deposit (min. ${DEFAULT_HP_TERMS.depositRate * 100}%)`}
+              value={deposit}
+              min={minDeposit}
+              max={Math.round(vehicle.price * 0.9)}
+              step={250}
+              format={formatCurrency}
+              onChange={setDeposit}
+            />
+            <SliderField
+              label="Repayment period"
+              value={term}
+              min={12}
+              max={DEFAULT_HP_TERMS.termMonths}
+              step={6}
+              format={(v) => `${v} months`}
+              onChange={setTerm}
+            />
+          </div>
 
-      {/* IFS fees section */}
-      <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3">IFS Fees &amp; Charges</p>
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <Item label="Application fee (once-off)" value={formatCurrency(fees.applicationFee)} />
-          <Item label="Admin &amp; handling fee (5%)" value={formatCurrency(fees.adminFee)} />
-          <Item label="Comprehensive insurance (4.5% pa)" value={`${formatCurrency(fees.annualInsurance)}/yr`} />
-          <Item label="Life cover (1.5% pa)" value={`${formatCurrency(fees.annualLifeCover)}/yr`} />
-        </dl>
-        <p className="mt-3 text-xs text-slate-400">
-          * All upfront costs (ZINARA, ZBC, change of ownership, tracking, stamp duty) are for the buyer's account.
-          Vehicle tracking installation &amp; subscription: TBA.
-        </p>
-      </div>
+          {/* IFS limit warning */}
+          {!withinLimit && (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+              The financed amount ({formatCurrency(financed)}) exceeds the IFS maximum of {formatCurrency(DEFAULT_HP_TERMS.maxHpAmount)}.
+              Increase your deposit or choose a lower-priced vehicle to qualify.
+            </div>
+          )}
 
-      {/* Check eligibility */}
-      <Link
-        href="/qualify"
-        className="mt-5 block w-full rounded-full border-2 border-brand py-3 text-center text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
-      >
-        Check if I qualify
-      </Link>
+          {/* Monthly payment highlight */}
+          <div className="mt-5 rounded-xl bg-brand/5 p-5 text-center">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Estimated monthly payment</p>
+            <p className="mt-1 text-4xl font-extrabold text-brand-dark">
+              {formatCurrency(monthly)}<span className="text-base font-medium text-slate-500">/mo</span>
+            </p>
+            <p className="mt-1 text-xs text-slate-400">Finance charge: 45% pa (3.75% pm)</p>
+          </div>
 
-      <Link
-        href={`/enquire?vehicle=${vehicle.id}`}
-        className="mt-3 block w-full rounded-full bg-brand py-3 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"
-      >
-        Enquire about this vehicle
-      </Link>
+          {/* HP breakdown table */}
+          <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
+            <Item label="Cash price" value={formatCurrency(vehicle.price)} />
+            <Item label="Deposit (30%)" value={formatCurrency(deposit)} />
+            <Item label="Amount financed" value={formatCurrency(financed)} />
+            <Item label="Finance charge (45% pa)" value="3.75% / month" />
+            <Item label="Number of instalments" value={`${term}`} />
+            <Item label="Total finance charges" value={formatCurrency(totalFinanceCharge)} />
+            <Item label="Total repayable" value={formatCurrency(total)} />
+          </dl>
 
-      <a
-        href={`https://wa.me/263712345678?text=${encodeURIComponent(
-          `Hi Gralera Auto! I'm interested in the ${vehicle.year} ${vehicle.make} ${vehicle.model} listed at $${vehicle.price.toLocaleString()}. Could you share hire purchase options? Thank you.`
-        )}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#25D366] py-3 text-sm font-semibold text-[#25D366] transition hover:bg-[#25D366] hover:text-white"
-      >
-        <WhatsAppIcon />
-        Chat on WhatsApp
-      </a>
+          {/* IFS fees */}
+          <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">IFS Fees &amp; Charges</p>
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <Item label="Application fee (once-off)" value={formatCurrency(fees.applicationFee)} />
+              <Item label="Admin &amp; handling fee (5%)" value={formatCurrency(fees.adminFee)} />
+              <Item label="Comprehensive insurance (4.5% pa)" value={`${formatCurrency(fees.annualInsurance)}/yr`} />
+              <Item label="Life cover (1.5% pa)" value={`${formatCurrency(fees.annualLifeCover)}/yr`} />
+            </dl>
+            <p className="mt-3 text-xs text-slate-400">
+              * All upfront costs (ZINARA, ZBC, change of ownership, tracking, stamp duty) are for the buyer&apos;s account.
+            </p>
+          </div>
 
-      <p className="mt-3 text-center text-xs text-slate-400">
-        Figures are indicative only. Subject to IFS credit assessment &amp; vehicle inspection.
-      </p>
+          <Link
+            href="/qualify"
+            className="mt-5 block w-full rounded-full border-2 border-brand py-3 text-center text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
+          >
+            Check if I qualify
+          </Link>
+          <Link
+            href={`/enquire?vehicle=${vehicle.id}`}
+            className="mt-3 block w-full rounded-full bg-brand py-3 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"
+          >
+            Enquire about this vehicle
+          </Link>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#25D366] py-3 text-sm font-semibold text-[#25D366] transition hover:bg-[#25D366] hover:text-white"
+          >
+            <WhatsAppIcon />
+            Chat on WhatsApp
+          </a>
+          <p className="mt-3 text-center text-xs text-slate-400">
+            Figures are indicative only. Subject to IFS credit assessment &amp; vehicle inspection.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -139,6 +210,12 @@ function Item({ label, value }: { label: string; value: string }) {
       <dt className="text-xs text-slate-400">{label}</dt>
       <dd className="mt-0.5 font-semibold text-slate-900">{value}</dd>
     </div>
+  );
+}
+
+function Tick() {
+  return (
+    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-600">✓</span>
   );
 }
 

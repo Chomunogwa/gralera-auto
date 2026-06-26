@@ -1,25 +1,49 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import ProviderDashboard from "../portal/ProviderDashboard";
+import { useAuth } from "@/context/auth";
 
 export default function AdminPage() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const { isProviderLoggedIn, isCustomerLoggedIn, loginProvider, logout } = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  if (loggedIn) return <ProviderDashboard onLogout={() => setLoggedIn(false)} />;
+  // Customer tried to access provider dashboard — block them
+  if (isCustomerLoggedIn) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20 text-center sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-2xl text-red-500">
+            ✕
+          </div>
+          <h2 className="mt-4 text-xl font-bold text-red-800">Access restricted</h2>
+          <p className="mt-2 text-sm text-red-600">
+            This area is for Gralera Auto staff only. Your customer account
+            does not have permission to access the provider dashboard.
+          </p>
+          <button
+            onClick={() => { logout(); router.push("/portal"); }}
+            className="mt-6 rounded-full bg-red-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600"
+          >
+            Back to customer portal
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isProviderLoggedIn) return <ProviderDashboard onLogout={() => { logout(); }} />;
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     const trimmedEmail = email.trim().toLowerCase();
-    if (
-      trimmedEmail === "admin@graleraauto.co.zw" &&
-      password === "admin123"
-    ) {
-      setLoggedIn(true);
+    if (trimmedEmail === "admin@graleraauto.co.zw" && password === "admin123") {
+      loginProvider();
     } else {
       setError("Incorrect credentials.");
     }
@@ -46,7 +70,6 @@ export default function AdminPage() {
             {error}
           </div>
         )}
-
         <div>
           <label className="text-sm font-semibold text-slate-700">Staff email</label>
           <input
@@ -59,7 +82,6 @@ export default function AdminPage() {
             className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-brand focus:outline-none"
           />
         </div>
-
         <div>
           <label className="text-sm font-semibold text-slate-700">Password</label>
           <input
@@ -72,7 +94,6 @@ export default function AdminPage() {
             className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-brand focus:outline-none"
           />
         </div>
-
         <button
           type="submit"
           className="w-full rounded-full bg-brand-navy py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark"

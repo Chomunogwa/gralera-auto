@@ -1,3 +1,8 @@
+export type VehicleImage = {
+  url: string;
+  label: string;
+};
+
 export type Vehicle = {
   id: string;
   make: string;
@@ -8,19 +13,57 @@ export type Vehicle = {
   fuelType: "Petrol" | "Diesel" | "Hybrid" | "Electric";
   mileage: number;
   image: string;
+  gallery?: VehicleImage[];
   featured?: boolean;
 };
 
 export const DEFAULT_HP_TERMS = {
-  depositRate: 0.30,       // 30% for pre-owned (25% for new)
-  apr: 45,                 // 45% pa (3.75% pm) — IFS Finance Charge
-  termMonths: 36,          // max 36 months
-  adminFeeRate: 0.05,      // 5% once-off administration & handling fee
-  insuranceRatePA: 0.045,  // 4.5% pa comprehensive insurance (IIC)
-  lifeCoverRatePA: 0.015,  // 1.5% pa life cover
-  applicationFee: 100,     // $100 flat application fee
-  maxHpAmount: 15000,      // max financed amount (USD)
+  depositRate: 0.30,
+  apr: 45,
+  termMonths: 36,
+  adminFeeRate: 0.05,
+  insuranceRatePA: 0.045,
+  lifeCoverRatePA: 0.015,
+  applicationFee: 100,
+  maxHpAmount: 15000,
 };
+
+// Shared gallery image sets by vehicle category
+const SALOON_GALLERY: VehicleImage[] = [
+  { url: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80", label: "Front exterior" },
+  { url: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&q=80", label: "Side profile" },
+  { url: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80", label: "Interior / cockpit" },
+  { url: "https://images.unsplash.com/photo-1526726538690-5cbf956ae2fd?w=800&q=80", label: "Dashboard" },
+  { url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", label: "Engine bay" },
+  { url: "https://images.unsplash.com/photo-1485291571150-772bcfc10da5?w=800&q=80", label: "Rear exterior" },
+];
+
+const HATCHBACK_GALLERY: VehicleImage[] = [
+  { url: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&q=80", label: "Front exterior" },
+  { url: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&q=80", label: "Side profile" },
+  { url: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80", label: "Interior / cockpit" },
+  { url: "https://images.unsplash.com/photo-1526726538690-5cbf956ae2fd?w=800&q=80", label: "Dashboard" },
+  { url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", label: "Engine bay" },
+  { url: "https://images.unsplash.com/photo-1518987048-93e29699e79a?w=800&q=80", label: "Alloy wheels" },
+];
+
+const SUV_GALLERY: VehicleImage[] = [
+  { url: "https://images.unsplash.com/photo-1519641471654-76ce0107ad5b?w=800&q=80", label: "Front exterior" },
+  { url: "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?w=800&q=80", label: "Side profile" },
+  { url: "https://images.unsplash.com/photo-1546768292-fb12f6c92568?w=800&q=80", label: "Interior / seats" },
+  { url: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80", label: "Dashboard" },
+  { url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", label: "Engine bay" },
+  { url: "https://images.unsplash.com/photo-1485291571150-772bcfc10da5?w=800&q=80", label: "Rear exterior" },
+];
+
+const PICKUP_GALLERY: VehicleImage[] = [
+  { url: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80", label: "Front exterior" },
+  { url: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80", label: "Side profile" },
+  { url: "https://images.unsplash.com/photo-1546768292-fb12f6c92568?w=800&q=80", label: "Cab interior" },
+  { url: "https://images.unsplash.com/photo-1526726538690-5cbf956ae2fd?w=800&q=80", label: "Dashboard" },
+  { url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", label: "Engine bay" },
+  { url: "https://images.unsplash.com/photo-1485291571150-772bcfc10da5?w=800&q=80", label: "Load bed / rear" },
+];
 
 export const vehicles: Vehicle[] = [
   {
@@ -33,6 +76,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 48000,
     image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80",
+    gallery: SALOON_GALLERY,
     featured: true,
   },
   {
@@ -45,6 +89,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Hybrid",
     mileage: 31000,
     image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&q=80",
+    gallery: HATCHBACK_GALLERY,
     featured: true,
   },
   {
@@ -57,6 +102,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Diesel",
     mileage: 62000,
     image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80",
+    gallery: PICKUP_GALLERY,
     featured: true,
   },
   {
@@ -69,6 +115,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Hybrid",
     mileage: 39500,
     image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80",
+    gallery: HATCHBACK_GALLERY,
     featured: true,
   },
   {
@@ -81,6 +128,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 55000,
     image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad5b?w=800&q=80",
+    gallery: SUV_GALLERY,
     featured: true,
   },
   {
@@ -93,6 +141,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 22000,
     image: "https://images.unsplash.com/photo-1471444928139-48c5bf5173f8?w=800&q=80",
+    gallery: HATCHBACK_GALLERY,
     featured: true,
   },
   {
@@ -105,6 +154,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 71000,
     image: "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?w=800&q=80",
+    gallery: SUV_GALLERY,
   },
   {
     id: "volkswagen-polo-2019",
@@ -116,6 +166,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 44000,
     image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&q=80",
+    gallery: HATCHBACK_GALLERY,
   },
   {
     id: "toyota-vitz-2019",
@@ -127,6 +178,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 28500,
     image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80",
+    gallery: HATCHBACK_GALLERY,
   },
   {
     id: "isuzu-dmax-2018",
@@ -138,6 +190,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Diesel",
     mileage: 83000,
     image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80",
+    gallery: PICKUP_GALLERY,
   },
   {
     id: "hyundai-i10-2020",
@@ -149,6 +202,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Petrol",
     mileage: 18000,
     image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80",
+    gallery: HATCHBACK_GALLERY,
   },
   {
     id: "ford-ranger-2018",
@@ -160,6 +214,7 @@ export const vehicles: Vehicle[] = [
     fuelType: "Diesel",
     mileage: 77000,
     image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800&q=80",
+    gallery: PICKUP_GALLERY,
   },
 ];
 

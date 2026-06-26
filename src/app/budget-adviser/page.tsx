@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { DEFAULT_HP_TERMS, Vehicle, vehicles } from "@/data/vehicles";
+import { DEFAULT_HP_TERMS, Vehicle } from "@/data/vehicles";
+import { useVehicles } from "@/context/vehicles";
 import { formatCurrency, monthlyPayment } from "@/lib/finance";
 import Image from "next/image";
-
-const bodyTypes = ["Any", ...Array.from(new Set(vehicles.map((v) => v.bodyType)))];
 
 type Match = {
   vehicle: Vehicle;
@@ -15,6 +14,8 @@ type Match = {
 };
 
 export default function BudgetAdviserPage() {
+  const { vehicles } = useVehicles();
+  const bodyTypes = ["Any", ...Array.from(new Set(vehicles.map((v) => v.bodyType)))];
   const [budget, setBudget] = useState(350);
   const [deposit, setDeposit] = useState(2000);
   const [term, setTerm] = useState(DEFAULT_HP_TERMS.termMonths);

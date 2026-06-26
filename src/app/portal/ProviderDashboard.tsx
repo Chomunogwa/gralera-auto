@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { mockAgreements, mockEnquiries, mockStock } from "@/data/admin";
-import { vehicles } from "@/data/vehicles";
+import { mockAgreements, mockEnquiries } from "@/data/admin";
+import { useVehicles } from "@/context/vehicles";
 import { formatCurrency } from "@/lib/finance";
+import StockManager from "@/app/admin/StockManager";
 
 type Tab = "overview" | "enquiries" | "agreements" | "stock";
 
@@ -15,7 +16,8 @@ export default function ProviderDashboard({ onLogout }: { onLogout: () => void }
   const newEnquiries = enquiries.filter((e) => e.status === "New").length;
   const activeAgreements = mockAgreements.filter((a) => a.status === "Active").length;
   const overdueAgreements = mockAgreements.filter((a) => a.status === "Overdue").length;
-  const availableStock = mockStock.filter((s) => s.status === "Available").length;
+  const { vehicles } = useVehicles();
+  const availableStock = vehicles.length;
   const totalMonthly = mockAgreements
     .filter((a) => a.status === "Active")
     .reduce((sum, a) => sum + a.monthlyPayment, 0);
@@ -218,31 +220,7 @@ export default function ProviderDashboard({ onLogout }: { onLogout: () => void }
       {/* STOCK */}
       {tab === "stock" && (
         <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">Vehicle Stock</h2>
-            <Link
-              href="/catalogue"
-              className="text-xs font-semibold text-brand hover:underline"
-            >
-              View public catalogue →
-            </Link>
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {mockStock.map((s) => {
-              const v = vehicles.find((x) => x.id === s.id);
-              if (!v) return null;
-              return (
-                <div key={s.id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div>
-                    <p className="font-semibold text-slate-900">{v.year} {v.make}</p>
-                    <p className="text-sm text-slate-500">{v.model}</p>
-                    <p className="text-sm font-semibold text-brand-dark mt-1">{formatCurrency(v.price)}</p>
-                  </div>
-                  <StockBadge status={s.status} />
-                </div>
-              );
-            })}
-          </div>
+          <StockManager />
         </div>
       )}
     </div>

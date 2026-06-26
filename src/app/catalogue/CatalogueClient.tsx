@@ -2,16 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { carMakes, vehicles } from "@/data/vehicles";
+import { carMakes } from "@/data/vehicles";
+import { useVehicles } from "@/context/vehicles";
 import VehicleCard from "@/components/VehicleCard";
 import { formatCurrency } from "@/lib/finance";
 
-const bodyTypes = Array.from(new Set(vehicles.map((v) => v.bodyType)));
-const fuelTypes = Array.from(new Set(vehicles.map((v) => v.fuelType)));
-const years = Array.from(new Set(vehicles.map((v) => v.year))).sort((a, b) => b - a);
 const MAX_PRICE = 60000;
 
 export default function CatalogueClient() {
+  const { vehicles } = useVehicles();
+  const bodyTypes = Array.from(new Set(vehicles.map((v) => v.bodyType)));
+  const fuelTypes = Array.from(new Set(vehicles.map((v) => v.fuelType)));
+  const years = Array.from(new Set(vehicles.map((v) => v.year))).sort((a, b) => b - a);
   const searchParams = useSearchParams();
   const search = (searchParams.get("search") ?? "").trim().toLowerCase();
 

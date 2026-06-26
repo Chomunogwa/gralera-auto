@@ -7,6 +7,7 @@ import { vehicles } from "@/data/vehicles";
 export default function EnquireClient() {
   const searchParams = useSearchParams();
   const vehicleId = searchParams.get("vehicle");
+  const purchaseType = searchParams.get("type") === "outright" ? "outright" : "hp";
   const vehicle = vehicles.find((v) => v.id === vehicleId);
 
   const [submitted, setSubmitted] = useState(false);
@@ -46,6 +47,13 @@ export default function EnquireClient() {
           <p className="font-semibold text-slate-900">
             {vehicle.year} {vehicle.make} {vehicle.model}
           </p>
+          <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+            purchaseType === "outright"
+              ? "bg-emerald-100 text-emerald-700"
+              : "bg-brand/10 text-brand-dark"
+          }`}>
+            {purchaseType === "outright" ? "Outright purchase" : "Hire purchase"}
+          </span>
         </div>
       )}
 
